@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Адмін-панель
+Disallow: /admin/
+
+# POST/API-службові маршрути запису
+Disallow: /booking/masters/
+Disallow: /booking/free-times
+
+# Sitemap
+Sitemap: https://manicure.hryts.hhos.net/sitemap.xml
