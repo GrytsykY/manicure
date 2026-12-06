@@ -73,35 +73,154 @@
         <div class="flex items-center gap-3">
 
             {{-- Notifications --}}
-            <button
-                type="button"
-                class="relative inline-flex h-10 w-10 items-center
-                       justify-center rounded-lg
-                       text-green-100
-                       hover:bg-green-800 hover:text-white"
-                aria-label="Сповіщення"
-            >
+            @php
+                $adminNotifications = auth()->user()
+                    ->unreadNotifications()
+                    ->latest()
+                    ->take(8)
+                    ->get();
 
-                <svg
-                    class="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                $unreadNotificationsCount = auth()->user()
+                    ->unreadNotifications()
+                    ->count();
+            @endphp
+
+            <div class="relative" id="admin-notifications">
+
+                <button
+                    type="button"
+                    id="admin-notifications-button"
+                    class="relative inline-flex h-10 w-10 items-center justify-center
+               rounded-lg text-green-100
+               transition hover:bg-green-800 hover:text-white"
+                    aria-label="Сповіщення"
+                    aria-expanded="false"
                 >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 01-6 0"
-                    />
-                </svg>
+                    <svg
+                        class="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 01-6 0"
+                        />
+                    </svg>
 
-                <span
-                    class="absolute right-2 top-2 h-2 w-2
-                           rounded-full bg-lime-300"
-                ></span>
+                    @if($unreadNotificationsCount > 0)
+                        <span
+                            id="admin-notifications-badge"
+                            class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5
+                                   items-center justify-center rounded-full
+                                   bg-lime-300 px-1 text-[10px] font-bold
+                                   text-red-800
+                                   {{ $unreadNotificationsCount > 0 ? '' : 'hidden' }}"
+                                                >
+                            {{ $unreadNotificationsCount }}
+                        </span>
+                    @endif
+                </button>
 
-            </button>
+                {{-- Dropdown --}}
+                <div
+                    id="admin-notifications-menu"
+                    class="absolute right-0 top-full z-50 mt-3 hidden
+               w-[340px] max-w-[calc(100vw-2rem)]
+               overflow-hidden rounded-2xl border border-green-100
+               bg-white text-gray-800 shadow-xl"
+                >
+                    <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">
+                                Сповіщення
+                            </h3>
+
+                            <p class="text-xs text-gray-500">
+                                Нові повідомлення
+                            </p>
+                        </div>
+
+                        <span
+                            id="admin-notifications-count"
+                            class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800"
+                        >
+                            {{ $unreadNotificationsCount }}
+                        </span>
+                    </div>
+
+                    <div
+                        id="admin-notifications-list"
+                        class="max-h-96 overflow-y-auto"
+                        data-read-url="{{ route('admin.notifications.read', '__ID__') }}"
+                    >
+
+                        @forelse($adminNotifications as $notification)
+
+                            <form
+                                method="POST"
+                                action="{{ route('admin.notifications.read', $notification->id) }}"
+                            >
+                                @csrf
+
+                                <button
+                                    type="submit"
+                                    class="flex w-full gap-3 border-b border-gray-50
+                               px-4 py-4 text-left transition
+                               hover:bg-green-50"
+                                >
+                                    <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-green-600"></span>
+
+                                    <span class="min-w-0 flex-1">
+
+                            <span class="block text-sm font-semibold text-gray-900">
+                                {{ $notification->data['title'] ?? 'Нове сповіщення' }}
+                            </span>
+
+                            <span class="mt-1 block text-sm text-gray-600">
+                                {{ $notification->data['client_name'] ?? 'Клієнт' }}
+                            </span>
+
+                            <span class="mt-1 block text-xs text-gray-500">
+                                {{ $notification->data['service'] ?? '' }}
+                                @if(!empty($notification->data['master']))
+                                    · {{ $notification->data['master'] }}
+                                @endif
+                            </span>
+
+                            <span class="mt-1 block text-xs text-green-700">
+                                {{ $notification->data['appointment_date'] ?? '' }}
+                                @if(!empty($notification->data['appointment_start']))
+                                    · {{ $notification->data['appointment_start'] }}
+                                @endif
+                            </span>
+
+                        </span>
+                                </button>
+                            </form>
+
+                        @empty
+
+                            <div class="px-4 py-10 text-center">
+                                <div class="text-3xl text-gray-300">✓</div>
+
+                                <p class="mt-2 text-sm font-medium text-gray-700">
+                                    Нових сповіщень немає
+                                </p>
+
+                                <p class="mt-1 text-xs text-gray-400">
+                                    Тут з'являтимуться нові записи
+                                </p>
+                            </div>
+
+                        @endforelse
+
+                    </div>
+                </div>
+
+            </div>
 
 
             {{-- Admin menu --}}
@@ -407,7 +526,231 @@
 
             }
 
+            /*
+            |--------------------------------------------------------------------------
+            | Admin notifications dropdown
+            |--------------------------------------------------------------------------
+            */
+
+            const notificationsButton = document.getElementById(
+                'admin-notifications-button'
+            );
+
+            const notificationsMenu = document.getElementById(
+                'admin-notifications-menu'
+            );
+
+            if (notificationsButton && notificationsMenu) {
+
+                notificationsButton.addEventListener('click', function (event) {
+
+                    event.stopPropagation();
+
+                    const isOpen = !notificationsMenu.classList.contains('hidden');
+
+                    notificationsMenu.classList.toggle('hidden');
+
+                    notificationsButton.setAttribute(
+                        'aria-expanded',
+                        String(!isOpen)
+                    );
+
+                });
+
+                notificationsMenu.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                });
+
+                document.addEventListener('click', function () {
+
+                    notificationsMenu.classList.add('hidden');
+
+                    notificationsButton.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+
+                });
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Automatic notifications refresh
+            |--------------------------------------------------------------------------
+            */
+
+            const notificationsBadge = document.getElementById(
+                'admin-notifications-badge'
+            );
+
+            const notificationsCount = document.getElementById(
+                'admin-notifications-count'
+            );
+
+            const notificationsList = document.getElementById(
+                'admin-notifications-list'
+            );
+
+            const notificationsUrl = @json(route('admin.notifications.unread'));
+
+            const csrfToken = document.querySelector(
+                'meta[name="csrf-token"]'
+            )?.content;
+
+            function updateNotifications(data) {
+
+                const count = Number(data.count) || 0;
+
+                // Оновлюємо лічильник біля дзвіночка
+                if (notificationsBadge) {
+                    notificationsBadge.textContent = count > 99 ? '99+' : count;
+
+                    notificationsBadge.classList.toggle('hidden', count === 0);
+                }
+
+                // Оновлюємо лічильник у меню
+                if (notificationsCount) {
+                    notificationsCount.textContent = count;
+                }
+
+                if (!notificationsList) return;
+
+                notificationsList.replaceChildren();
+
+                if (!data.notifications.length) {
+
+                    const empty = document.createElement('div');
+
+                    empty.className = 'px-4 py-10 text-center';
+
+                    const title = document.createElement('p');
+                    title.className = 'text-sm font-medium text-gray-700';
+                    title.textContent = 'Нових сповіщень немає';
+
+                    const description = document.createElement('p');
+                    description.className = 'mt-1 text-xs text-gray-400';
+                    description.textContent = 'Тут з’являтимуться нові записи';
+
+                    empty.append(title, description);
+
+                    notificationsList.appendChild(empty);
+
+                    return;
+                }
+
+                data.notifications.forEach(notification => {
+
+                    const form = document.createElement('form');
+
+                    form.method = 'POST';
+
+                    form.action = notificationsList.dataset.readUrl.replace(
+                        '__ID__',
+                        encodeURIComponent(notification.id)
+                    );
+
+                    const csrf = document.createElement('input');
+
+                    csrf.type = 'hidden';
+                    csrf.name = '_token';
+                    csrf.value = csrfToken || '';
+
+                    const button = document.createElement('button');
+
+                    button.type = 'submit';
+
+                    button.className =
+                        'flex w-full gap-3 border-b border-gray-50 px-4 py-4 ' +
+                        'text-left transition hover:bg-green-50';
+
+                    const dot = document.createElement('span');
+
+                    dot.className =
+                        'mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-green-600';
+
+                    const content = document.createElement('span');
+
+                    content.className = 'min-w-0 flex-1';
+
+                    const title = document.createElement('span');
+
+                    title.className =
+                        'block text-sm font-semibold text-gray-900';
+
+                    title.textContent = notification.title;
+
+                    const client = document.createElement('span');
+
+                    client.className = 'mt-1 block text-sm text-gray-600';
+
+                    client.textContent = notification.client_name;
+
+                    const details = document.createElement('span');
+
+                    details.className = 'mt-1 block text-xs text-gray-500';
+
+                    details.textContent = [
+                        notification.service,
+                        notification.master
+                    ].filter(Boolean).join(' · ');
+
+                    const date = document.createElement('span');
+
+                    date.className = 'mt-1 block text-xs text-green-700';
+
+                    date.textContent = [
+                        notification.appointment_date,
+                        notification.appointment_start
+                    ].filter(Boolean).join(' · ');
+
+                    content.append(title, client, details, date);
+
+                    button.append(dot, content);
+
+                    form.append(csrf, button);
+
+                    notificationsList.appendChild(form);
+
+                });
+
+            }
+
+            async function refreshNotifications() {
+
+                try {
+
+                    const response = await fetch(notificationsUrl, {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        cache: 'no-store'
+                    });
+
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+
+                    updateNotifications(data);
+
+                } catch (error) {
+
+                    console.error('Не вдалося оновити сповіщення:', error);
+
+                }
+
+            }
+
+            // Перевіряємо кожні 15 секунд
+            refreshNotifications();
+
+
+            setInterval(refreshNotifications, 15000);
+
         });
+
+
 
     </script>
 

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\User;
+use App\Notifications\NewBookingNotification;
 use App\Repositories\Interfaces\BookingRepositoryInterface;
 use App\Repositories\Interfaces\MasterRepositoryInterface;
 use App\Repositories\Interfaces\ServiceRepositoryInterface;
@@ -43,25 +45,25 @@ class BookingCreationService
         $maxDate = $today->copy()->addDays($advanceDays);
 
         if ($bookingDate->lt($today) || $bookingDate->gt($maxDate)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'date' => "Онлайн-запис доступний лише на {$advanceDays} днів наперед.",
             ]);
         }
 
-        return $this->createBooking([
+        $booking = $this->createBooking([
             'master_id' => $data['master_id'],
             'service_id' => $data['service_id'],
-
             'date' => $data['date'],
             'start' => $data['start'],
-
             'client_name' => $data['client_name'],
             'client_phone' => $data['client_phone'],
-
             'client_email' => null,
-
             'comment' => $data['client_comment'] ?? null,
         ]);
+
+        $this->notifyAdminAboutNewBooking($booking);
+
+        return $booking;
     }
 
 
@@ -327,5 +329,19 @@ class BookingCreationService
             ->sendCreatedSms($booking);
 
         return $booking;
+    }
+
+    private function notifyAdminAboutNewBooking(Booking $booking): void
+    {
+//        $admin = User::query()->first();
+        $admin = User::query()->find(2);
+
+        if (!$admin) {
+            return;
+        }
+
+        $admin->notify(
+            new NewBookingNotification($booking)
+        );
     }
 }

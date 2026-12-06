@@ -16,6 +16,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MasterController;
 use App\Http\Controllers\TestController;
+use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
 
 
@@ -175,6 +176,53 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     Route::patch('/services/{service}/toggle-active', [AdminServiceController::class, 'toggleActive'])
         ->name('services.toggle-active');
+
+    Route::post('/notifications/{notification}/read', function ($notification) {
+
+        $notification = auth()->user()
+            ->notifications()
+            ->whereKey($notification)
+            ->firstOrFail();
+
+        $bookingId = $notification->data['booking_id'] ?? null;
+
+        $notification->markAsRead();
+
+        if ($bookingId && Booking::whereKey($bookingId)->exists()) {
+            return redirect()->route('admin.bookings.edit', $bookingId);
+        }
+
+        return redirect()->route('admin.bookings.index');
+
+    })->name('notifications.read');
+
+    Route::get('/notifications/unread', function () {
+
+        $notifications = auth()->user()
+            ->unreadNotifications()
+            ->latest()
+            ->take(8)
+            ->get();
+
+        return response()->json([
+            'count' => auth()->user()
+                ->unreadNotifications()
+                ->count(),
+
+            'notifications' => $notifications->map(function ($notification) {
+                return [
+                    'id' => $notification->id,
+                    'title' => $notification->data['title'] ?? 'Нове сповіщення',
+                    'client_name' => $notification->data['client_name'] ?? 'Клієнт',
+                    'service' => $notification->data['service'] ?? '',
+                    'master' => $notification->data['master'] ?? '',
+                    'appointment_date' => $notification->data['appointment_date'] ?? '',
+                    'appointment_start' => $notification->data['appointment_start'] ?? '',
+                ];
+            }),
+        ]);
+
+    })->name('notifications.unread');
 });
 
 
