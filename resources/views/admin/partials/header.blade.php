@@ -1,3 +1,4 @@
+@php use Carbon\Carbon; @endphp
 <header
     class="sticky top-0 z-30 border-b border-green-800
            bg-green-900/95 text-white shadow-sm backdrop-blur"
@@ -110,7 +111,7 @@
                         />
                     </svg>
 
-                    @if($unreadNotificationsCount > 0)
+{{--                    @if($unreadNotificationsCount > 0)--}}
                         <span
                             id="admin-notifications-badge"
                             class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5
@@ -121,7 +122,7 @@
                                                 >
                             {{ $unreadNotificationsCount }}
                         </span>
-                    @endif
+{{--                    @endif--}}
                 </button>
 
                 {{-- Dropdown --}}
@@ -145,7 +146,7 @@
 
                         <span
                             id="admin-notifications-count"
-                            class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800"
+                            class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-red-800"
                         >
                             {{ $unreadNotificationsCount }}
                         </span>
@@ -193,7 +194,9 @@
                             <span class="mt-1 block text-xs text-green-700">
                                 {{ $notification->data['appointment_date'] ?? '' }}
                                 @if(!empty($notification->data['appointment_start']))
-                                    · {{ $notification->data['appointment_start'] }}
+                                    @php $date = Carbon::parse($notification->data['appointment_start'])
+    ->setTimezone('Europe/Kyiv'); @endphp
+                                    · {{ $date->format('j.n.Y G:i') }}
                                 @endif
                             </span>
 
@@ -699,8 +702,13 @@
 
                     date.className = 'mt-1 block text-xs text-green-700';
 
+                    const formatDate = (isoString) => {
+                        if (!isoString) return '';
+                        return new Date(isoString).toLocaleDateString('uk-UA'); // Виведе: 8.12.2026
+                    };
+
                     date.textContent = [
-                        notification.appointment_date,
+                        formatDate(notification.appointment_date),
                         notification.appointment_start
                     ].filter(Boolean).join(' · ');
 
