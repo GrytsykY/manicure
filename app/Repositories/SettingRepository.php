@@ -37,6 +37,8 @@ class SettingRepository
 
                     'allow_overtime_booking' =>
                         false,
+
+                    'only_90_minute_services' => false,
                 ]
             );
     }

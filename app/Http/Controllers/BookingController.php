@@ -35,6 +35,18 @@ class BookingController extends Controller
             ->where('is_active', true)
             ->findOrFail($validated['service_id']);
 
+        $settings = Setting::first();
+
+        if (
+            $settings?->only_90_minute_services &&
+            (int) $service->duration !== 90
+        ) {
+            return response()->json([
+                'message' => 'Зараз доступні тільки послуги тривалістю 90 хвилин.',
+                'times' => [],
+            ], 422);
+        }
+
         if (!$master->services()->whereKey($service->id)->exists()) {
             return response()->json([
                 'message' => 'Цей майстер не виконує вибрану послугу.',
@@ -52,7 +64,6 @@ class BookingController extends Controller
          * Отримуємо доплату для відображення
          * клієнту у браузері.
          */
-        $settings = Setting::first();
 
         $overtimeFee = $settings?->allow_overtime_booking
             ? (float) ($settings->overtime_fee ?? 0)
@@ -93,6 +104,18 @@ class BookingController extends Controller
     public function mastersByService(
         Service $service
     ): JsonResponse {
+        $settings = Setting::first();
+
+        if (
+            $settings?->only_90_minute_services &&
+            (int) $service->duration !== 90
+        ) {
+            return response()->json([
+                'message' => 'Зараз доступні тільки послуги тривалістю 90 хвилин.',
+                'masters' => [],
+            ], 422);
+        }
+
         $masters = $service->masters()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -118,8 +141,16 @@ class BookingController extends Controller
 
     public function create()
     {
-        $services = Service::query()
-            ->where('is_active', true)
+        $settings = Setting::first();
+
+        $query = Service::query()
+            ->where('is_active', true);
+
+        if ($settings?->only_90_minute_services) {
+            $query->where('duration', 90);
+        }
+
+        $services = $query
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();

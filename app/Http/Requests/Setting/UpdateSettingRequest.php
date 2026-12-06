@@ -34,6 +34,7 @@ class UpdateSettingRequest extends FormRequest
                 $this->boolean(
                     'allow_overtime_booking'
                 ),
+            'only_90_minute_services' => $this->boolean('only_90_minute_services'),
         ]);
     }
 
@@ -113,6 +114,10 @@ class UpdateSettingRequest extends FormRequest
                 'integer',
                 'min:1',
                 'max:365',
+            ],
+            'only_90_minute_services' => [
+                'required',
+                'boolean',
             ],
         ];
     }

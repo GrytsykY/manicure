@@ -121,6 +121,17 @@ class BookingCreationService
                 (int) $data['service_id']
             );
 
+        $settings = $this->settingRepository->get();
+
+        if (
+            $settings?->only_90_minute_services &&
+            (int) $service->duration !== 90
+        ) {
+            throw ValidationException::withMessages([
+                'service_id' => 'Зараз дозволені тільки послуги тривалістю 90 хвилин.',
+            ]);
+        }
+
         /*
         |--------------------------------------------------------------------------
         | Перевіряємо, чи майстер виконує послугу
@@ -220,9 +231,9 @@ class BookingCreationService
         |--------------------------------------------------------------------------
         */
 
-        $settings =
-            $this->settingRepository
-                ->get();
+//        $settings =
+//            $this->settingRepository
+//                ->get();
 
         /*
         |--------------------------------------------------------------------------

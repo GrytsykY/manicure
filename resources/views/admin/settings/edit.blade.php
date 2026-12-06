@@ -288,6 +288,55 @@
                         {{ $message }}
                     </p>
                     @enderror
+                    {{-- Обмеження тривалості послуг --}}
+                    <div class="flex items-center justify-between gap-4 border-t border-gray-200 pt-5">
+
+                        <div>
+                            <label
+                                for="only_90_minute_services"
+                                class="block text-sm font-medium text-gray-700"
+                            >
+                                Дозволити тільки послуги на 90 хвилин
+                            </label>
+
+                            <p class="mt-1 text-xs text-gray-500">
+                                Якщо увімкнено, у формах запису будуть доступні
+                                лише послуги тривалістю 90 хвилин.
+                            </p>
+                        </div>
+
+                        <label class="relative inline-flex shrink-0 cursor-pointer items-center">
+
+                            <input
+                                type="checkbox"
+                                id="only_90_minute_services"
+                                name="only_90_minute_services"
+                                value="1"
+                                class="peer sr-only"
+                                {{ old(
+                                    'only_90_minute_services',
+                                    $settings->only_90_minute_services ?? false
+                                ) ? 'checked' : '' }}
+                            >
+
+                            <div
+                                class="h-6 w-11 rounded-full bg-gray-300
+                   transition peer-checked:bg-indigo-600
+                   peer-focus:outline-none
+                   peer-focus:ring-2
+                   peer-focus:ring-indigo-200
+                   after:absolute after:left-[2px]
+                   after:top-[2px] after:h-5 after:w-5
+                   after:rounded-full after:border
+                   after:border-gray-300 after:bg-white
+                   after:transition-all
+                   peer-checked:after:translate-x-full
+                   peer-checked:after:border-white"
+                            ></div>
+
+                        </label>
+
+                    </div>
                 </div>
 
             </div>

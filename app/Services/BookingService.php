@@ -181,6 +181,13 @@ class BookingService
 
         $slots = collect();
 
+        $settings = $this->settings->get();
+
+        $slotStep = (
+            $settings?->only_90_minute_services
+            && $duration === 90
+        ) ? 90 : 30;
+
         $makeTime = function (string $time) use ($dateString) {
             return Carbon::parse($dateString . ' ' . $time);
         };
@@ -455,11 +462,11 @@ class BookingService
 
                 /*
                 |--------------------------------------------------------------------------
-                | Наступний старт через 30 хв
+                | Наступний старт
                 |--------------------------------------------------------------------------
                 */
 
-                $slotStart->addMinutes(30);
+                $slotStart->addMinutes($slotStep);
             }
         }
 

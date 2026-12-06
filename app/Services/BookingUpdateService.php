@@ -34,6 +34,17 @@ class BookingUpdateService
             (int) $data['service_id']
         );
 
+        $settings = $this->settings->get();
+
+        if (
+            $settings?->only_90_minute_services &&
+            (int) $service->duration !== 90
+        ) {
+            throw ValidationException::withMessages([
+                'service_id' => 'Зараз дозволені тільки послуги тривалістю 90 хвилин.',
+            ]);
+        }
+
         if (
             !$this->masters->performsService(
                 $master,
@@ -116,8 +127,6 @@ class BookingUpdateService
                     'Цей час недоступний за розкладом майстра.',
             ]);
         }
-
-        $settings = $this->settings->get();
 
         $isOvertime = !empty(
             $selectedSlot['is_overtime'] ?? $booking->is_overtime

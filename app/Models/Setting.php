@@ -20,6 +20,7 @@ class Setting extends Model
         'overtime_start_time',
         'overtime_end_time',
         'google_maps_embed',
+        'only_90_minute_services',
     ];
 
     protected function casts(): array
@@ -28,6 +29,7 @@ class Setting extends Model
             'allow_overtime_booking' => 'boolean',
             'overtime_fee' => 'decimal:2',
             'booking_advance_days' => 'integer',
+            'only_90_minute_services' => 'boolean',
         ];
     }
 }

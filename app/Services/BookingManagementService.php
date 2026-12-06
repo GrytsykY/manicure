@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Repositories\Interfaces\BookingRepositoryInterface;
 use App\Repositories\Interfaces\MasterRepositoryInterface;
 use App\Repositories\Interfaces\ServiceRepositoryInterface;
+use App\Repositories\Interfaces\SettingRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -17,7 +18,8 @@ class BookingManagementService
         protected BookingRepositoryInterface $bookings,
         protected MasterRepositoryInterface $masters,
         protected ServiceRepositoryInterface $services,
-        protected SmsService $smsService
+        protected SmsService $smsService,
+        protected SettingRepositoryInterface $settings
     ) {
     }
 
@@ -38,8 +40,17 @@ class BookingManagementService
 
     public function getServices(): Collection
     {
-        return $this->services
-            ->getActiveForBookingForm();
+        $services = $this->services->getActiveForBookingForm();
+
+        $settings = $this->settings->get();
+
+        if ($settings?->only_90_minute_services) {
+            return $services
+                ->filter(fn ($service) => (int) $service->duration === 90)
+                ->values();
+        }
+
+        return $services;
     }
 
     public function getBooking(
